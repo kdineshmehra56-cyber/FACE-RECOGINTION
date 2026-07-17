@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Attendance System</title>
+    <meta name="description" content="A professional, reliable, and modern face recognition attendance dashboard.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-expand"></i>
+                    <i class="fa-solid fa-user user-inside"></i>
+                </div>
+                <h2>FaceID<span>Pro</span></h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Registered Faces</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Attendance Logs</span>
+                </a>
+                <a href="#" class="nav-item" onclick="exportData()">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Export Data</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="#" class="nav-item">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-search">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" placeholder="Search records...">
+                </div>
+                <div class="header-actions">
+                    <div class="datetime-display">
+                        <span id="current-date"></span>
+                        <span id="current-time"></span>
+                    </div>
+                    <button class="icon-btn notification-btn">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge">0</span>
+                    </button>
+                    <div class="user-profile">
+                        <div class="avatar">Admin</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-wrapper">
+                <div class="welcome-section">
+                    <div>
+                        <h1 class="page-title">Attendance System</h1>
+                        <p class="subtitle">Manage registrations and daily attendance seamlessly.</p>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="btn-register" onclick="openModal('register-modal')">
+                            <i class="fa-solid fa-user-plus"></i> Register New Face
+                        </button>
+                        <button class="btn btn-primary" id="btn-attend" onclick="openModal('attendance-modal')">
+                            <i class="fa-solid fa-camera"></i> Take Attendance
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Registered</h3>
+                            <p class="stat-value" id="total-registered">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Present Today</h3>
+                            <p class="stat-value" id="present-today">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fa-solid fa-user-xmark"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Absent Today</h3>
+                            <p class="stat-value" id="absent-today">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <div class="section-header">
+                        <h2>Recent Attendance Logs</h2>
+                        <button class="btn-text" onclick="loadStats()">Refresh</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-body">
+                                <!-- Logs will be injected here via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Register Face Modal -->
+    <div class="modal-overlay" id="register-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('register-modal')"><i class="fa-solid fa-times"></i></button>
+            <div class="modal-header">
+                <h2>Register New Face</h2>
+                <p>Enter details to capture face data.</p>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="person-name">Full Name</label>
+                    <input type="text" id="person-name" placeholder="e.g. Dinesh Mehra">
+                </div>
+                <div class="scanner-preview" id="register-preview">
+                    <img id="register-video" src="" style="display:none; width:100%; height:100%; object-fit:cover;">
+                    <i class="fa-solid fa-camera camera-icon" id="register-icon"></i>
+                    <p id="register-text">Camera feed will appear here</p>
+                </div>
+            </div>
+            <div class="modal-footer" id="register-footer">
+                <button class="btn btn-secondary" onclick="closeModal('register-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="startRegisterCamera()">Start Camera</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Take Attendance Modal -->
+    <div class="modal-overlay" id="attendance-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('attendance-modal')"><i class="fa-solid fa-times"></i></button>
+            <div class="modal-header">
+                <h2>Take Attendance</h2>
+                <p>Looking for faces to mark attendance.</p>
+            </div>
+            <div class="modal-body">
+                <div class="scanner-preview active-scan" id="attendance-preview">
+                    <div class="scanner-overlay scanning" id="attendance-scan-line"></div>
+                    <img id="attendance-video" src="" style="display:none; width:100%; height:100%; object-fit:cover;">
+                    <i class="fa-solid fa-expand scan-icon" id="attendance-icon"></i>
+                    <p id="attendance-text">Connecting to camera...</p>
+                </div>
+                <div class="scan-status" id="scan-status-text">
+                    Waiting...
+                </div>
+            </div>
+            <div class="modal-footer justify-center">
+                <button class="btn btn-danger" onclick="stopAttendanceScanner()">Stop Scanner</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
